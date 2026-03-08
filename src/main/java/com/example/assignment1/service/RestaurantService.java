@@ -1,5 +1,9 @@
 package com.example.assignment1.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║            ✏️  YOUR TASK: IMPLEMENT THIS FILE                   ║
 // ║  Fill in the method bodies below. Do NOT change signatures.     ║
@@ -10,9 +14,6 @@ import com.example.assignment1.exception.InvalidRequestException;
 import com.example.assignment1.exception.ResourceNotFoundException;
 import com.example.assignment1.model.Restaurant;
 import com.example.assignment1.repository.RestaurantRepository;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class RestaurantService {
@@ -36,7 +37,21 @@ public class RestaurantService {
      */
     public Restaurant createRestaurant(RestaurantRequest request) {
         // TODO: Implement this method
-        return null;
+    	
+    	if(request.getName()== null || request.getName().isBlank())
+    	{
+    		throw new InvalidRequestException("Restaurant name cannot be empty");
+    	}
+    	if(request.getLocation()== null || request.getLocation().isBlank())
+    	{
+    		throw new InvalidRequestException("Restaurant location cannot be empty");
+    	}
+    	
+    	Restaurant restaurantToBeCreated= new Restaurant();
+    	restaurantToBeCreated.setLocation(request.getLocation());
+    	restaurantToBeCreated.setName(request.getName());
+    	
+        return restaurantRepository.save(restaurantToBeCreated);
     }
 
     /**
@@ -50,8 +65,7 @@ public class RestaurantService {
      * Hint: Optional has an .orElseThrow() method that is very useful here.
      */
     public Restaurant getRestaurantById(Long id) {
-        // TODO: Implement this method
-        return null;
+        return restaurantRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Restaurant not found with id: " + id));
     }
 
     /**
@@ -61,7 +75,7 @@ public class RestaurantService {
      */
     public List<Restaurant> getAllRestaurants() {
         // TODO: Implement this method
-        return null;
+    	return restaurantRepository.findAll();
     }
 
     /**
@@ -78,7 +92,28 @@ public class RestaurantService {
      */
     public Restaurant updateRestaurant(Long id, RestaurantRequest request) {
         // TODO: Implement this method
-        return null;
+    	Restaurant rest=this.getRestaurantById(id);
+    	try {
+    		
+    	}
+    	catch(ResourceNotFoundException ex)
+    	{
+    		throw new ResourceNotFoundException("Restaurant not found with id: " + id);
+    	}
+    	if(request.getName()== null || request.getName().isBlank())
+    	{
+    		throw new InvalidRequestException("Restaurant name cannot be empty");
+    	}
+    	if(request.getLocation()== null || request.getLocation().isBlank())
+    	{
+    		throw new InvalidRequestException("Restaurant location cannot be empty");
+    	}
+    	
+    	rest.setName(request.getName());
+    	rest.setLocation(request.getLocation());
+    
+    	
+        return restaurantRepository.save(rest);
     }
 
     /**
@@ -89,6 +124,9 @@ public class RestaurantService {
      *   2. Delete it from the repository using deleteById.
      */
     public void deleteRestaurant(Long id) {
+    	Restaurant restaurant=restaurantRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Restaurant not found with id: " + id));
+    	restaurantRepository.deleteById(id);
+    	
         // TODO: Implement this method
     }
 }

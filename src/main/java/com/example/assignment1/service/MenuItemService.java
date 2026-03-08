@@ -9,6 +9,7 @@ import com.example.assignment1.dto.MenuItemRequest;
 import com.example.assignment1.exception.InvalidRequestException;
 import com.example.assignment1.exception.ResourceNotFoundException;
 import com.example.assignment1.model.MenuItem;
+import com.example.assignment1.model.Restaurant;
 import com.example.assignment1.repository.MenuItemRepository;
 import org.springframework.stereotype.Service;
 
@@ -38,7 +39,27 @@ public class MenuItemService {
      */
     public MenuItem createMenuItem(MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+    	if(request.getName()== null || request.getName().isBlank())
+    	{
+    		throw new InvalidRequestException("Menu item name cannot be empty");
+    	}
+    	if(request.getPrice()<=0)
+    	{
+    		throw new InvalidRequestException("Menu item price must be greater than 0");
+    	}
+    	if(request.getCategory()== null)
+    	{
+    		throw new InvalidRequestException("Menu item category cannot be null");
+    	}
+    	
+    	MenuItem MenuItemToBeCreated= new MenuItem();
+    	MenuItemToBeCreated.setName(request.getName());
+    	MenuItemToBeCreated.setPrice(request.getPrice());
+    	MenuItemToBeCreated.setCategory(request.getCategory());
+    	MenuItemToBeCreated.setVegetarian(request.isVegetarian());
+    	MenuItemToBeCreated.setDescription(request.getDescription());
+    	
+        return menuItemRepository.save(MenuItemToBeCreated);
     }
 
     /**
@@ -51,7 +72,8 @@ public class MenuItemService {
      */
     public MenuItem getMenuItemById(Long id) {
         // TODO: Implement this method
-        return null;
+    	
+        return menuItemRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Menu item not found with id: " + id));
     }
 
     /**
@@ -61,7 +83,8 @@ public class MenuItemService {
      */
     public List<MenuItem> getAllMenuItems() {
         // TODO: Implement this method
-        return null;
+    	List<MenuItem> items=menuItemRepository.findAll();
+        return items;
     }
 
     /**
@@ -79,7 +102,33 @@ public class MenuItemService {
      */
     public MenuItem updateMenuItem(Long id, MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+    	MenuItem item=this.getMenuItemById(id);
+    	try {
+    		
+    	}
+    	catch(ResourceNotFoundException ex)
+    	{
+    		throw new ResourceNotFoundException("Restaurant not found with id: " + id);
+    	}
+    	if(request.getName()== null || request.getName().isBlank())
+    	{
+    		throw new InvalidRequestException("Menu item name cannot be empty");
+    	}
+    	if(request.getPrice()<=0)
+    	{
+    		throw new InvalidRequestException("Menu item price must be greater than 0");
+    	}
+    	if(request.getCategory()== null)
+    	{
+    		throw new InvalidRequestException("Menu item category cannot be null");
+    	}
+    	
+    	item.setName(request.getName());
+    	item.setCategory(request.getCategory());
+    	item.setDescription(request.getDescription());
+    	item.setPrice(request.getPrice());
+    	
+        return menuItemRepository.save(item);
     }
 
     /**
@@ -91,5 +140,7 @@ public class MenuItemService {
      */
     public void deleteMenuItem(Long id) {
         // TODO: Implement this method
+    		MenuItem item=menuItemRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("MenuItem not found with id: " + id));
+    		menuItemRepository.deleteById(id);
     }
 }

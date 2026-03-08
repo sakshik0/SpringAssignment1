@@ -1,18 +1,29 @@
 package com.example.assignment1.controller;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║            ✏️  YOUR TASK: IMPLEMENT THIS FILE                   ║
 // ║  Fill in the method bodies below. Do NOT change signatures.     ║
 // ╚══════════════════════════════════════════════════════════════════╝
 
 import com.example.assignment1.dto.RestaurantRequest;
+import com.example.assignment1.exception.InvalidRequestException;
+import com.example.assignment1.exception.ResourceNotFoundException;
 import com.example.assignment1.model.Restaurant;
 import com.example.assignment1.service.RestaurantService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/restaurants")
@@ -37,7 +48,14 @@ public class RestaurantController {
     @PostMapping
     public ResponseEntity<Restaurant> createRestaurant(@RequestBody RestaurantRequest request) {
         // TODO: Implement this method
-        return null;
+    	Restaurant restaurantcreated=restaurantService.createRestaurant(request);
+    	try
+    	{
+    		return ResponseEntity.status(HttpStatus.CREATED).body(restaurantcreated);
+    	}
+    	catch(InvalidRequestException ex) {
+    		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(restaurantcreated);
+    	}
     }
 
     /**
@@ -52,7 +70,8 @@ public class RestaurantController {
     @GetMapping
     public ResponseEntity<List<Restaurant>> getAllRestaurants() {
         // TODO: Implement this method
-        return null;
+    	List<Restaurant> list=restaurantService.getAllRestaurants();
+    	return ResponseEntity.ok(list);
     }
 
     /**
@@ -65,9 +84,10 @@ public class RestaurantController {
      * - If not found, the service throws an exception → GlobalExceptionHandler handles it.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Restaurant> getRestaurantById(@PathVariable Long id) {
+    public ResponseEntity<Restaurant> getRestaurantById(@PathVariable("id") Long id) {
         // TODO: Implement this method
-        return null;
+    	Restaurant finded=restaurantService.getRestaurantById(id);
+    	return ResponseEntity.ok(finded);
     }
 
     /**
@@ -79,10 +99,17 @@ public class RestaurantController {
      * - Return HTTP 200 with the updated restaurant.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Restaurant> updateRestaurant(@PathVariable Long id,
+    public ResponseEntity<Restaurant> updateRestaurant(@PathVariable("id") Long id,
                                                        @RequestBody RestaurantRequest request) {
         // TODO: Implement this method
-        return null;
+    	Restaurant restaurant=restaurantService.updateRestaurant(id,request);
+    	try {
+    		return ResponseEntity.ok(restaurant);
+    	}
+    	catch(Exception ex)
+    	{
+    		return ResponseEntity.noContent().build();
+    	}
     }
 
     /**
@@ -97,6 +124,7 @@ public class RestaurantController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRestaurant(@PathVariable Long id) {
         // TODO: Implement this method
-        return null;
+    	restaurantService.deleteRestaurant(id);	
+        return ResponseEntity.noContent().build();
     }
 }

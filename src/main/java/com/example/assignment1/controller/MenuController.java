@@ -35,7 +35,9 @@ public class MenuController {
     @PostMapping
     public ResponseEntity<MenuResponse> createMenu(@RequestBody MenuRequest request) {
         // TODO: Implement this method
-        return null;
+    	MenuResponse menuResponse = menuService.createMenu(request);
+    	
+    	return ResponseEntity.status(HttpStatus.CREATED).body(menuResponse);
     }
 
     /**
@@ -47,7 +49,8 @@ public class MenuController {
     @GetMapping
     public ResponseEntity<List<MenuResponse>> getAllMenus() {
         // TODO: Implement this method
-        return null;
+    	List<MenuResponse> response = menuService.getAllMenus();
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -59,7 +62,9 @@ public class MenuController {
     @GetMapping("/{id}")
     public ResponseEntity<MenuResponse> getMenuById(@PathVariable Long id) {
         // TODO: Implement this method
-        return null;
+    	MenuResponse response=menuService.getMenuById(id);
+    	
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -71,7 +76,10 @@ public class MenuController {
     @GetMapping("/restaurant/{restaurantId}")
     public ResponseEntity<List<MenuResponse>> getMenusByRestaurant(@PathVariable Long restaurantId) {
         // TODO: Implement this method
-        return null;
+    	List<MenuResponse> response=menuService.getMenusByRestaurantId(restaurantId);
+    	
+        return ResponseEntity.ok(response);
+        
     }
 
     /**
@@ -87,7 +95,9 @@ public class MenuController {
     public ResponseEntity<List<MenuResponse>> getMenusByDate(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         // TODO: Implement this method
-        return null;
+       List<MenuResponse> response=menuService.getMenusByDate(date);
+    	
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -99,10 +109,12 @@ public class MenuController {
      */
     @GetMapping("/restaurant/{restaurantId}/date/{date}")
     public ResponseEntity<List<MenuResponse>> getMenusByRestaurantAndDate(
-            @PathVariable Long restaurantId,
-            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+            @PathVariable("restaurantId") Long restaurantId,
+            @PathVariable("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         // TODO: Implement this method
-        return null;
+    	List<MenuResponse> response=menuService.getMenusByRestaurantIdAndDate(restaurantId, date);
+    	
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -115,7 +127,9 @@ public class MenuController {
     public ResponseEntity<MenuResponse> updateMenu(@PathVariable Long id,
                                                    @RequestBody MenuRequest request) {
         // TODO: Implement this method
-        return null;
+    	MenuResponse response=menuService.updateMenu(id, request);
+    	
+         return ResponseEntity.ok(response);
     }
 
     /**
@@ -127,6 +141,7 @@ public class MenuController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMenu(@PathVariable Long id) {
         // TODO: Implement this method
-        return null;
+    	menuService.deleteMenu(id);
+    	 return ResponseEntity.noContent().build();
     }
 }

@@ -6,7 +6,9 @@ package com.example.assignment1.controller;
 // ╚══════════════════════════════════════════════════════════════════╝
 
 import com.example.assignment1.dto.MenuItemRequest;
+import com.example.assignment1.exception.ResourceNotFoundException;
 import com.example.assignment1.model.MenuItem;
+import com.example.assignment1.model.Restaurant;
 import com.example.assignment1.service.MenuItemService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,8 +35,9 @@ public class MenuItemController {
     @PostMapping
     public ResponseEntity<MenuItem> createMenuItem(@RequestBody MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
-    }
+    	MenuItem created=menuItemService.createMenuItem(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+	};
 
     /**
      * TODO: GET /api/menu-items
@@ -45,7 +48,8 @@ public class MenuItemController {
     @GetMapping
     public ResponseEntity<List<MenuItem>> getAllMenuItems() {
         // TODO: Implement this method
-        return null;
+    	List<MenuItem> items=menuItemService.getAllMenuItems();
+         return ResponseEntity.ok(items);
     }
 
     /**
@@ -55,9 +59,10 @@ public class MenuItemController {
      * - Return HTTP 200 with the menu item.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<MenuItem> getMenuItemById(@PathVariable Long id) {
+    public ResponseEntity<MenuItem> getMenuItemById(@PathVariable("id") Long id) {
         // TODO: Implement this method
-        return null;
+    	MenuItem item=menuItemService.getMenuItemById(id);
+    	return ResponseEntity.ok(item);
     }
 
     /**
@@ -70,7 +75,14 @@ public class MenuItemController {
     public ResponseEntity<MenuItem> updateMenuItem(@PathVariable Long id,
                                                    @RequestBody MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+    	MenuItem item=menuItemService.updateMenuItem(id,request);
+    	try {
+    		return ResponseEntity.ok(item);
+    	}
+    	catch(Exception ex)
+    	{
+    		return ResponseEntity.noContent().build();
+    	}
     }
 
     /**
@@ -80,8 +92,9 @@ public class MenuItemController {
      * - Return HTTP 204 (No Content) with an empty body.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteMenuItem(@PathVariable("id") Long id) {
         // TODO: Implement this method
-        return null;
+    	menuItemService.deleteMenuItem(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -11,13 +11,16 @@ import com.example.assignment1.dto.MenuResponse;
 import com.example.assignment1.exception.DuplicateResourceException;
 import com.example.assignment1.exception.InvalidRequestException;
 import com.example.assignment1.exception.ResourceNotFoundException;
+import com.example.assignment1.model.ItemCategory;
 import com.example.assignment1.model.Menu;
 import com.example.assignment1.model.MenuItem;
 import com.example.assignment1.model.Restaurant;
+import com.example.assignment1.repository.MenuItemRepository;
 import com.example.assignment1.repository.MenuRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,7 +66,66 @@ public class MenuService {
      */
     public MenuResponse createMenu(MenuRequest request) {
         // TODO: Implement this method
-        return null;
+    	if(request.getRestaurantId()== null)
+    	{
+    		throw  new InvalidRequestException("Restaurant ID cannot be null");
+    	}
+    	if(request.getDate()==null)
+    	{
+    		throw new InvalidRequestException("Menu date cannot be null");
+    	}
+    	if(request.getMealType()==null)
+    	{
+    		throw new InvalidRequestException("Meal type cannot be null");
+    	}
+    	if(request.getMenuItemIds()==null || request.getMenuItemIds().size()==0)
+    	{
+    		throw new InvalidRequestException("Menu must contain at least one item");
+    	}
+    	Restaurant rest=restaurantService.getRestaurantById(request.getRestaurantId());
+    	try {
+    		
+    	}
+    	catch(ResourceNotFoundException ex){
+    		throw new ResourceNotFoundException("Restaurant not found with id: " + request.getRestaurantId());
+    	}
+    	
+    	List<Long> list=request.getMenuItemIds();
+    	List<MenuItem> items=new ArrayList<MenuItem>();
+    	for(int i=0;i<list.size();i++)
+    	{
+    		try {
+    			MenuItem item=menuItemService.getMenuItemById(list.get(i));
+    			items.add(item);
+    		}
+    		catch(ResourceNotFoundException ex) {
+        		throw new ResourceNotFoundException("MenuItem not found with id: " + list.get(i));
+    		}
+    	}
+    	
+    	Optional<Menu> menu=menuRepository.findByRestaurantIdAndDateAndMealType(request.getRestaurantId(),request.getDate(),request.getMealType());
+    	if(menu.isPresent())
+    	{
+    		throw  new DuplicateResourceException("Menu already exists for restaurant " + request.getRestaurantId() + " on " + request.getDate() + " for " + request.getMealType());
+    	}
+    	
+    	Menu tobeCreated=new Menu();
+    	tobeCreated.setMealType(request.getMealType());
+    	tobeCreated.setDate(request.getDate());
+    	tobeCreated.setMenuItemIds(request.getMenuItemIds());
+    	tobeCreated.setRestaurantId(request.getRestaurantId());
+    	
+    	Menu created=menuRepository.save(tobeCreated);
+    	MenuResponse response=new MenuResponse();
+    	response.setMealType(created.getMealType());
+    	response.setDate(created.getDate());
+    	response.setItems(items);
+    	response.setRestaurantLocation(rest.getLocation());
+    	response.setRestaurantName(rest.getName());
+    	response.setId(created.getId());
+    	
+    	
+        return response;
     }
 
     /**
@@ -76,7 +138,28 @@ public class MenuService {
      */
     public MenuResponse getMenuById(Long id) {
         // TODO: Implement this method
-        return null;
+    	MenuResponse response = new MenuResponse();
+    	Menu item=menuRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Menu not found with id: " + id));
+//    	Restaurant rest=restaurantService.getRestaurantById(item.getRestaurantId());
+//    	List<Long> list=item.getMenuItemIds();
+//    	List<MenuItem> items=new ArrayList<MenuItem>();
+//    	for(int i=0;i<list.size();i++)
+//    	{
+//    			MenuItem r=menuItemService.getMenuItemById(list.get(i));
+//    			items.add(r);
+//    	}
+//    	
+//    	response.setDate(item.getDate());
+//    	response.setId(item.getId());
+//    	response.setMealType(item.getMealType());
+//    	response.setRestaurantLocation(rest.getLocation());
+//    	response.setRestaurantName(rest.getName());
+//    	response.setItems(items);
+    	
+    	response=this.toMenuResponse(item);
+    	
+    	
+        return response;
     }
 
     /**
@@ -91,7 +174,11 @@ public class MenuService {
      */
     public List<MenuResponse> getAllMenus() {
         // TODO: Implement this method
-        return null;
+    	List<Menu> items=menuRepository.findAll();
+    	List<MenuResponse> response = items.stream()
+    	        .map(item -> toMenuResponse(item))
+    	        .toList();
+        return response;
     }
 
     /**
@@ -104,7 +191,20 @@ public class MenuService {
      */
     public List<MenuResponse> getMenusByRestaurantId(Long restaurantId) {
         // TODO: Implement this method
-        return null;
+    	Restaurant rest=restaurantService.getRestaurantById(restaurantId);
+    	try {
+    		
+    	}
+    	catch(ResourceNotFoundException ex){
+    		throw new ResourceNotFoundException("Restaurant not found with id: " + restaurantId);
+    	}
+    	
+    	List<Menu> menuforRest=menuRepository.findByRestaurantId(restaurantId);
+    	List<MenuResponse> response = menuforRest.stream()
+    	        .map(item -> toMenuResponse(item))
+    	        .toList();
+        return response;
+ 
     }
 
     /**
@@ -116,7 +216,11 @@ public class MenuService {
      */
     public List<MenuResponse> getMenusByDate(LocalDate date) {
         // TODO: Implement this method
-        return null;
+    	List<Menu> menuforRest=menuRepository.findByDate(date);
+    	List<MenuResponse> response = menuforRest.stream()
+    	        .map(item -> toMenuResponse(item))
+    	        .toList();
+        return response;
     }
 
     /**
@@ -129,7 +233,11 @@ public class MenuService {
      */
     public List<MenuResponse> getMenusByRestaurantIdAndDate(Long restaurantId, LocalDate date) {
         // TODO: Implement this method
-        return null;
+    	List<Menu> menuforRest=menuRepository.findByRestaurantIdAndDate(restaurantId,date);
+    	List<MenuResponse> response = menuforRest.stream()
+    	        .map(item -> toMenuResponse(item))
+    	        .toList();
+        return response;
     }
 
     /**
@@ -149,7 +257,57 @@ public class MenuService {
      */
     public MenuResponse updateMenu(Long id, MenuRequest request) {
         // TODO: Implement this method
-        return null;
+    	Menu menu=menuRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Menu not found for mentioned id" + id));
+    	if(request.getRestaurantId()== null)
+    	{
+    		throw  new InvalidRequestException("Restaurant ID cannot be null");
+    	}
+    	if(request.getDate()==null)
+    	{
+    		throw new InvalidRequestException("Menu date cannot be null");
+    	}
+    	if(request.getMenuItemIds()==null || request.getMenuItemIds().size()==0)
+    	{
+    		throw new InvalidRequestException("Menu must contain at least one item");
+    	}
+    	Restaurant rest=restaurantService.getRestaurantById(request.getRestaurantId());
+    	try {
+    		
+    	}
+    	catch(ResourceNotFoundException ex){
+    		throw new ResourceNotFoundException("Restaurant not found with id: " + request.getRestaurantId());
+    	}
+    	
+    	List<Long> list=request.getMenuItemIds();
+    	List<MenuItem> items=new ArrayList<MenuItem>();
+    	for(int i=0;i<list.size();i++)
+    	{
+    		try {
+    			MenuItem item=menuItemService.getMenuItemById(list.get(i));
+    			items.add(item);
+    		}
+    		catch(ResourceNotFoundException ex) {
+        		throw new ResourceNotFoundException("MenuItem not found with id: " + list.get(i));
+    		}
+    	}
+    	
+    	Optional<Menu> menufound=menuRepository.findByRestaurantIdAndDateAndMealType(request.getRestaurantId(),request.getDate(),request.getMealType());
+    	if(menufound.isPresent() && !menufound.get().getId().equals(id))
+    	{
+    		throw  new DuplicateResourceException("Menu already exists for restaurant " + request.getRestaurantId() + " on " + request.getDate() + " for " + request.getMealType());
+    	}
+    	
+    	Menu tobeCreated=new Menu();
+    	tobeCreated.setMealType(request.getMealType());
+    	tobeCreated.setDate(request.getDate());
+    	tobeCreated.setMenuItemIds(request.getMenuItemIds());
+    	tobeCreated.setRestaurantId(request.getRestaurantId());
+    	
+    	Menu created=menuRepository.save(tobeCreated);
+    	MenuResponse response=this.toMenuResponse(created);
+    	
+    	
+        return response;
     }
 
     /**
@@ -161,6 +319,9 @@ public class MenuService {
      */
     public void deleteMenu(Long id) {
         // TODO: Implement this method
+    	menuRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Menu not found for mentioned id" + id));
+    	menuRepository.deleteById(id);
+    	
     }
 
     // ═══════════════════════════════════════════════════════════════
